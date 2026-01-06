@@ -1,0 +1,77 @@
+:root {
+    --green: #00ff41;
+    --dim-green: #008f11;
+    --red: #ff3333;
+    --bg: #050505;
+}
+
+body {
+    margin: 0; overflow: hidden; background-color: var(--bg);
+    font-family: 'Press Start 2P', cursive;
+    color: var(--green);
+}
+
+/* TERMINAL SEARCH STYLES */
+.search-box {
+    border: 1px solid #004400; background: rgba(0, 15, 0, 0.9);
+    margin-bottom: 10px; position: relative;
+}
+.terminal-prompt {
+    display: flex; align-items: center; padding: 10px;
+}
+#term-input {
+    background: transparent; border: none; color: #00ff41; 
+    font-family: 'Share Tech Mono'; font-size: 16px; width: 100%;
+    text-transform: uppercase; outline: none;
+}
+#term-input::placeholder { color: #004400; }
+
+/* DROPDOWN */
+#term-suggestions {
+    position: absolute; top: 100%; left: 0; width: 100%;
+    background: black; border: 1px solid #00ff41;
+    display: none; z-index: 100; max-height: 150px; overflow-y: auto;
+}
+.suggestion-item {
+    padding: 8px 10px; cursor: pointer; border-bottom: 1px solid #002200;
+    color: #00cc33; font-size: 14px; display: flex; justify-content: space-between;
+}
+.suggestion-item:hover {
+    background: #00ff41; color: black;
+}
+.suggestion-item .region { font-size: 10px; opacity: 0.7; }
+
+/* Custom Scrollbar for dropdown */
+#term-suggestions::-webkit-scrollbar { width: 4px; }
+#term-suggestions::-webkit-scrollbar-thumb { background: #004400; }
+
+/* CRT Effects */
+.scanlines {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 2px, 3px 100%; pointer-events: none; z-index: 10;
+}
+.vignette {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,0.8) 100%);
+    pointer-events: none; z-index: 9;
+}
+
+/* UI Layout */
+#ui { position: absolute; top: 20px; left: 20px; width: 320px; z-index: 5; text-shadow: 0 0 5px var(--green); }
+h1 { font-size: 12px; margin-bottom: 20px; line-height: 1.5; }
+
+.stat-row { display: flex; justify-content: space-between; font-size: 8px; margin-bottom: 20px; color: var(--dim-green); }
+#dashboard { display: flex; gap: 15px; margin-bottom: 20px; }
+.stat-box { border: 1px solid var(--dim-green); padding: 10px; flex: 1; background: rgba(0,20,0,0.5); }
+.stat-box label { display: block; font-size: 7px; margin-bottom: 5px; color: var(--dim-green); }
+.stat-box .value { font-size: 14px; }
+
+#log-container { height: 300px; overflow: hidden; mask-image: linear-gradient(to bottom, black 80%, transparent 100%); }
+#log-container h3 { font-size: 8px; border-bottom: 1px solid var(--dim-green); padding-bottom: 5px; }
+#log-list { list-style: none; padding: 0; font-size: 8px; line-height: 1.6; color: var(--dim-green); }
+#log-list li { margin-bottom: 5px; }
+
+.blink { animation: blinker 1s linear infinite; }
+@keyframes blinker { 50% { opacity: 0; } }

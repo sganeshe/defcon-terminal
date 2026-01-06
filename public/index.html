@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEFCON: GLOBAL THREAT INTEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* GLOBAL STYLE */
+        body { 
+            margin: 0; overflow: hidden; background: #000; 
+            font-family: 'Share Tech Mono', monospace; 
+            color: #00ff41;
+        }
+        
+        #ui-layer { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            pointer-events: none; padding: 20px; box-sizing: border-box; 
+            display: flex; justify-content: space-between; 
+        }
+
+        /* SIDEBAR */
+        .sidebar { 
+            width: 320px; pointer-events: auto; display: flex; flex-direction: column; gap: 15px; 
+            height: 100%; 
+        }
+
+        /* HEADER */
+        .header-section {
+            display: flex; flex-direction: column; gap: 5px; margin-bottom: 5px; flex-shrink: 0;
+        }
+        h1 { margin: 0; font-size: 26px; text-shadow: 0 0 10px #00ff41; letter-spacing: 2px; line-height: 1; }
+        
+        .architect-credit {
+            font-size: 10px; color: #008822; letter-spacing: 1px; margin-bottom: 5px;
+            border-bottom: 1px solid #004400; padding-bottom: 5px; display: flex; justify-content: space-between;
+        }
+        
+        .blink { animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .status-row { display: flex; gap: 10px; width: 100%; margin-top: 5px; }
+        .status-box { 
+            border: 1px solid #005500; padding: 8px 10px; 
+            background: rgba(0, 20, 0, 0.9); flex: 1;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .label { font-size: 10px; color: #008822; margin-bottom: 2px; letter-spacing: 1px; text-transform: uppercase; }
+        .value { font-size: 16px; font-weight: bold; white-space: nowrap; }
+        .ok { color: #00ff41; }
+        .warn { color: #ffaa00; }
+
+        /* LEFT CONTENT */
+        .stats-grid { display: flex; gap: 10px; flex-shrink: 0; }
+        .stat-card { flex: 1; border: 1px solid #00ff41; padding: 10px; background: rgba(0,0,0,0.8); }
+        .big-number { font-size: 28px; color: #00ff41; display: block; text-shadow: 0 0 5px #00ff41; }
+
+        .action-btn {
+            background: rgba(0, 20, 0, 0.9); border: 1px solid #00ff41; color: #00ff41;
+            padding: 10px; font-family: 'Share Tech Mono'; font-size: 14px; cursor: pointer;
+            text-transform: uppercase; transition: 0.2s; letter-spacing: 1px; flex-shrink: 0; width: 100%;
+        }
+        .action-btn:hover { background: #00ff41; color: #000; box-shadow: 0 0 15px #00ff41; }
+
+        /* SEARCH */
+        .search-box {
+            border: 1px solid #004400; background: rgba(0, 15, 0, 0.9); position: relative; flex-shrink: 0;
+        }
+        .terminal-prompt { display: flex; align-items: center; padding: 8px; }
+        #term-input { background: transparent; border: none; color: #00ff41; font-family: 'Share Tech Mono'; font-size: 14px; width: 100%; text-transform: uppercase; outline: none; }
+        #term-suggestions {
+            position: absolute; top: 100%; left: 0; width: 100%; background: black; border: 1px solid #00ff41;
+            display: none; z-index: 100; max-height: 150px; overflow-y: auto;
+        }
+        .suggestion-item { padding: 5px 10px; cursor: pointer; border-bottom: 1px solid #002200; display: flex; justify-content: space-between; font-size: 12px; }
+        .suggestion-item:hover { background: #00ff41; color: black; }
+
+        /* LOGS LIST */
+        .logs-section { 
+            border-top: 2px solid #004400; padding-top: 10px; 
+            background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,20,0,0.8) 100%);
+            display: flex; flex-direction: column; flex-grow: 1; min-height: 0;
+        }
+        .scroll-list { 
+            list-style: none; padding: 0; margin: 0; font-size: 12px; 
+            color: #00ff41; opacity: 0.9; overflow-y: auto; scroll-behavior: smooth;
+            flex-grow: 1;
+        }
+        .scroll-list::-webkit-scrollbar { width: 4px; }
+        .scroll-list::-webkit-scrollbar-thumb { background: #004400; }
+        li { margin-bottom: 2px; border-bottom: 1px solid #002200; padding: 4px; cursor: pointer; transition: 0.2s; }
+        li:hover { background: #002200; color: #fff; padding-left: 8px; border-left: 2px solid #00ff41; }
+
+        /* RIGHT CONTENT */
+        .database-header { font-size: 18px; border-bottom: 1px solid #00ff41; margin-bottom: 10px; padding-bottom: 5px; text-align: right; margin-top: 15px;}
+        
+        .analysis-panel { 
+            border: 1px solid #ff3333; background: rgba(20, 0, 0, 0.9); 
+            padding: 15px; color: #ff3333; display: none; flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.1); margin-bottom: 15px;
+        }
+        .analysis-panel.visible { display: block; }
+        .panel-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; border-bottom: 1px dashed rgba(255,0,0,0.3); }
+
+        .db-section {
+            border: 1px solid #004400; background: rgba(0, 10, 0, 0.9);
+            flex-grow: 1; display: flex; flex-direction: column; min-height: 0;
+        }
+        .db-title { background: #002200; padding: 5px; font-size: 12px; text-align: center; color: #aaa; }
+        #db-list { flex-grow: 1; overflow-y: auto; }
+        #db-list li { border-color: #003300; color: #008844; }
+        #db-list li:hover { color: #00ff41; background: #002200; }
+
+        .footer-credit {
+            margin-top: 5px; font-size: 9px; color: #004400; text-align: center; letter-spacing: 2px;
+        }
+
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        
+        <div class="sidebar left">
+            
+            <div class="header-section">
+                <h1>DEFCON<span class="blink">_</span></h1>
+                
+                <div class="architect-credit">
+                    <span>SYS_ARCHITECT: SAUMYA GANESHE</span>
+                    <span>V.2.4</span>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-box">
+                        <span class="label">SYSTEM STATUS</span>
+                        <span id="status" class="value ok">INITIALIZING...</span>
+                    </div>
+                    <div class="status-box">
+                        <span class="label">TIME_UTC</span>
+                        <span id="clock" class="value">--:--:--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="label">ACTIVE TARGETS</span>
+                    <span id="count" class="big-number">000</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">NET_LOAD</span>
+                    <span id="max-intensity" class="big-number">0.0%</span>
+                </div>
+            </div>
+
+            <button id="rot-btn" class="action-btn" onclick="toggleRotation()">[ STOP ROTATION ]</button>
+
+            <div class="search-box">
+                <div class="terminal-prompt">
+                    <span style="color:#00ff41; margin-right:5px;">></span>
+                    <input type="text" id="term-input" placeholder="SEARCH_LOC..." autocomplete="off">
+                </div>
+                <div id="term-suggestions"></div>
+            </div>
+
+            <div class="logs-section">
+                <div class="label" style="padding-left:5px; margin-bottom:5px;">INTERCEPTED_SIGNALS</div>
+                <ul id="log-list" class="scroll-list"></ul>
+            </div>
+
+            <div class="footer-credit">
+                // AUTH: SAUMYA GANESHE // ROOT_ACCESS_GRANTED
+            </div>
+        </div>
+
+        <div class="sidebar right">
+            <div class="database-header">TARGET_DATABASE //</div>
+
+            <div id="analysis-panel" class="analysis-panel">
+                <div style="text-align:center; font-weight:bold; margin-bottom:10px; border-bottom:1px solid red; padding-bottom:5px;">
+                    >>> TARGET_LOCKED <<<
+                </div>
+                <div class="panel-row"><span>ID:</span> <span id="an-id">---</span></div>
+                <div class="panel-row"><span>STATUS:</span> <span id="an-status" style="font-weight:bold">---</span></div>
+                <div class="panel-row"><span>LOC:</span> <span id="an-loc">---</span></div>
+                <div class="panel-row"><span>COORDS:</span> <span id="an-coords">---</span></div>
+                
+                <div style="margin-top:10px; font-size:10px; color:#ffaa00; border-top:1px dotted #ff3333; padding-top:5px;">
+                    <div>THREAT_HISTORY:</div>
+                    <ul id="an-history" style="list-style:none; padding:0; margin:5px 0 0 0; opacity:0.8;"></ul>
+                </div>
+            </div>
+
+            <div class="db-section">
+                <div class="db-title">ALL DETECTED THREATS (SESSION)</div>
+                <ul id="db-list" class="scroll-list"></ul>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
