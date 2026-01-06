@@ -8,7 +8,7 @@
 
 ## 📸 Interface Preview
 
-![Dashboard Preview](https://i.ibb.co/XHR7LvB/defcon-ss.jpg)
+![Dashboard Preview](https://i.ibb.co/XHR7LvB/defcon.jpg)
 
 ## ⚡ System Capabilities
 
